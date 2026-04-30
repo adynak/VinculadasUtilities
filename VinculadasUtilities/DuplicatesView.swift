@@ -70,7 +70,7 @@ struct DuplicatesView: View {
                 
                 VStack {
                     ZStack(alignment: .trailing) {
-                        TextField("Search words...", text: $searchText)
+                        TextField("Buscar palabras...", text: $searchText)
                             .textFieldStyle(.roundedBorder)
                             .autocorrectionDisabled(true)
                             .textInputAutocapitalization(.never)  // No auto-caps

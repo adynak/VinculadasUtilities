@@ -16,9 +16,15 @@ struct PuzzleView: View {
     
     var body: some View {
         
+        let titleLocalized = NSLocalizedString("Rompecabezas: %@", comment: "Puzzle ID")
+
+        
         let padding = PaddingValues(top: 10, leading: 10, bottom: 10, trailing: 10)
-        let title = "Rompecabezas: \(puzzle.gameID!)"
-        let subTitle = puzzle.puzzleName!
+        
+        let title = String(format: titleLocalized, puzzle.gameID!)
+
+//        let title = "Rompecabezas: \(puzzle.gameID!)"
+        let subTitle = puzzle.puzzleName!  
         
         GeometryReader { geo in
             VStack {
@@ -57,7 +63,7 @@ struct PuzzleView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(puzzle.groupsSortedByLevel, id: \.name) { group in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("\(group.name) (level \(group.level))")
+                            Text("\(group.name) (nivel \(group.level))")
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             
                             ForEach(group.members, id: \.self) { word in

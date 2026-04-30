@@ -13,10 +13,13 @@ struct FoundInPuzzle: View {
     let dismiss: () -> Void
     
     var body: some View {
+        
+        let separator = NSLocalizedString(" y ", comment: "space and space")
+
         VStack(spacing: 16) {
             Text("\"\(word)\"")
                 .font(.headline)
-            Text("Se encuentra en \(puzzles.map { "\($0)" }.joined(separator: " y "))")
+            Text("Se encuentra en \(puzzles.map { "\($0)" }.joined(separator: separator))")
                 .foregroundStyle(.secondary)
             Button("Hecho") { dismiss() }
                 .buttonStyle(.borderedProminent)

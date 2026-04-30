@@ -30,9 +30,12 @@ struct SearchList: View {
     
     var body: some View {
         
+        let palabras = NSLocalizedString("%d Palabras", comment: "Count of words")
+        
         let padding = PaddingValues(top: 10, leading: 10, bottom: 10, trailing: 10)
         let title = listHeading
-        let subTitle = "\(wordList.count) Palabras"
+        let subTitle = String(format: palabras, wordList.count)
+        
         GeometryReader { geo in
             
             VStack {
@@ -70,7 +73,7 @@ struct SearchList: View {
                 
                 VStack {
                     ZStack(alignment: .trailing) {
-                        TextField("Search words...", text: $searchText)
+                        TextField("Buscar palabras...", text: $searchText)
                             .textFieldStyle(.roundedBorder)
                             .autocorrectionDisabled(true)
                             .textInputAutocapitalization(.never)

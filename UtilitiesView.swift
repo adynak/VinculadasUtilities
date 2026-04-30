@@ -10,6 +10,9 @@ import SwiftUI
 struct UtilitiesView: View {
     
     @StateObject private var viewModel = PuzzleViewModel()
+    
+    let allWords = NSLocalizedString("Todas las palabras", comment: "All the words")
+    let repeatedWords = NSLocalizedString("Palabras repetidas", comment: "Repeated Words")
 
     var body: some View {
         TabView {
@@ -19,13 +22,13 @@ struct UtilitiesView: View {
             
             SearchList(wordList: $viewModel.allWords,
                        wordInPuzzles: viewModel.wordInPuzzles,
-                       listHeading: "Todas las palabras")
+                       listHeading: allWords)
                 .tabItem { Label("Buscar", systemImage: "magnifyingglass") }
                 .tag(1)
             
             SearchList(wordList: $viewModel.uniqueDuplicates,
                        wordInPuzzles: viewModel.wordInPuzzles,
-                       listHeading: "Palabras repetidas")
+                       listHeading: repeatedWords)
                 .tabItem { Label("Repetida", systemImage: "arrow.trianglehead.2.clockwise.rotate.90.page.on.clipboard") }
                 .tag(2)
         }
