@@ -1,0 +1,48 @@
+INSERT INTO vinculadas.puzzles (puzzle_id, title)
+VALUES (1001, 'tea in china');
+
+-- Upsert words
+INSERT INTO vinculadas.words (word_text) VALUES
+    ('one_z'),
+    ('two_z'),
+    ('thre_z'),
+    ('four'),
+    ('five_z'),
+    ('six_z'),
+    ('seven_z'),
+    ('eight'),
+    ('nine_z'),
+    ('ten_z'),
+    ('eleven_z'),
+    ('twekve'),
+    ('thirteen_z'),
+    ('furteen_z'),
+    ('fifteen_z'),
+    ('sixteen')
+ON CONFLICT (word_text) DO NOTHING;
+
+-- Link words to puzzle 1000 with positions
+INSERT INTO vinculadas.puzzle_words (puzzle_id, word_id, position)
+SELECT
+    1001 AS puzzle_id,
+    w.word_id,
+    t.pos::smallint AS position
+FROM unnest(ARRAY[
+        'one'_z,
+        'two_z',
+        'thre_z',
+        'four',
+        'five_z',
+        'six_z',
+        'seven_z',
+        'eight',
+        'nine_z',
+        'ten_z',
+        'eleven_z',
+        'twekve',
+        'thirteen_z',
+        'furteen_z',
+        'fifteen_z',
+        'sixteen'
+    ]) WITH ORDINALITY AS t(word_text, pos)
+JOIN vinculadas.words w ON w.word_text = t.word_text;

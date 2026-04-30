@@ -1,0 +1,58 @@
+// all words
+SELECT
+    w.word_text                                   AS word,
+    array_agg(p.puzzle_id ORDER BY p.puzzle_id)  AS puzzle_ids
+FROM vinculadas.words w
+JOIN vinculadas.puzzle_words pw ON pw.word_id = w.word_id
+JOIN vinculadas.puzzles p       ON p.puzzle_id = pw.puzzle_id
+GROUP BY w.word_text
+ORDER BY w.word_text COLLATE "es_ES";
+
+// duplicates only
+SELECT
+    w.word_text                                   AS word,
+    array_agg(p.puzzle_id ORDER BY p.puzzle_id)  AS puzzle_ids
+FROM vinculadas.words w
+JOIN vinculadas.puzzle_words pw ON pw.word_id = w.word_id
+JOIN vinculadas.puzzles p       ON p.puzzle_id = pw.puzzle_id
+GROUP BY w.word_text
+HAVING COUNT(DISTINCT p.puzzle_id) > 1
+ORDER BY w.word_text COLLATE "es_ES";
+
+// duplicates as json
+SELECT json_agg(row_to_json(t)) AS result_json
+FROM (
+    SELECT
+        w.word_text AS word,
+        array_agg(p.puzzle_id ORDER BY p.puzzle_id) AS puzzle_ids
+    FROM vinculadas.words w
+    JOIN vinculadas.puzzle_words pw ON pw.word_id = w.word_id
+    JOIN vinculadas.puzzles p ON p.puzzle_id = pw.puzzle_id
+    GROUP BY w.word_text
+    HAVING COUNT(DISTINCT p.puzzle_id) > 1
+    ORDER BY w.word_text COLLATE "es_ES"
+) t;
+
+CREATE OR REPLACE FUNCTION vinculadas.get_duplicate_puzzle_words()
+RETURNS json AS $$
+BEGIN
+    RETURN (
+        SELECT json_agg(row_to_json(t)) 
+        FROM (
+            SELECT
+                w.word_text AS word,
+                array_agg(p.puzzle_id ORDER BY p.puzzle_id) AS puzzle_ids
+            FROM vinculadas.words w
+            JOIN vinculadas.puzzle_words pw ON pw.word_id = w.word_id
+            JOIN vinculadas.puzzles p ON p.puzzle_id = pw.puzzle_id
+            GROUP BY w.word_text
+            HAVING COUNT(DISTINCT p.puzzle_id) > 1
+            ORDER BY w.word_text COLLATE "es_ES"
+        ) t
+    );
+END;
+$$ LANGUAGE plpgsql STABLE;
+
+SELECT vinculadas.get_unique_puzzle_words();
+
+

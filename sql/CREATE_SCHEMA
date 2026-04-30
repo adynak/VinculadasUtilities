@@ -1,0 +1,26 @@
+CREATE SCHEMA IF NOT EXISTS vinculadas;
+
+-- Table to store puzzles
+CREATE TABLE vinculadas.puzzles (
+    puzzle_id   integer PRIMARY KEY,
+    title       text UNIQUE NOT NULL
+);
+
+-- Table to store distinct words
+CREATE TABLE vinculadas.words (
+    word_id     serial PRIMARY KEY,
+    word_text   text UNIQUE NOT NULL
+);
+
+-- Relationship table for puzzles and words with position
+CREATE TABLE vinculadas.puzzle_words (
+    puzzle_id   integer NOT NULL REFERENCES vinculadas.puzzles(puzzle_id) ON DELETE CASCADE,
+    word_id     integer NOT NULL REFERENCES vinculadas.words(word_id) ON DELETE CASCADE,
+    position    smallint,
+    PRIMARY KEY (puzzle_id, word_id)
+);
+
+-- Indexes for efficient lookup
+CREATE INDEX idx_words_text ON vinculadas.words (word_text);
+CREATE INDEX idx_puzzle_words_word_id ON vinculadas.puzzle_words (word_id);
+CREATE INDEX idx_puzzle_words_puzzle_id ON vinculadas.puzzle_words (puzzle_id);
