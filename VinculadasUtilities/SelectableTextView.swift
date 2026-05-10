@@ -7,12 +7,41 @@
 
 import SwiftUI
 
-struct SelectableTextView: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+struct SelectableTextView: UIViewRepresentable {
+    let text: String
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.text = text
+        view.isEditable = false
+        view.isSelectable = true
+        view.font = .preferredFont(forTextStyle: .body)
+        view.backgroundColor = .clear
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.font = UIFont.preferredFont(forTextStyle: .subheadline)
+        return view
+    }
+
+    func updateUIView(_ uiView: UITextView, context: Context) {
+        uiView.text = text
     }
 }
 
-#Preview {
-    SelectableTextView()
-}
+//struct SelectableTextView: UIViewRepresentable {
+//    let text: String
+//
+//    func makeUIView(context: Context) -> UITextView {
+//        let view = UITextView()
+//        view.text = text
+//        view.isEditable = false
+//        view.isSelectable = true
+//        view.font = .preferredFont(forTextStyle: .body)
+//        view.backgroundColor = .clear
+//        return view
+//    }
+//
+//    func updateUIView(_ uiView: UITextView, context: Context) {
+//        uiView.text = text
+//    }
+//}

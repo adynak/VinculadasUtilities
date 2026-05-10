@@ -67,9 +67,24 @@ struct PuzzleView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             
                             ForEach(group.members, id: \.self) { word in
-                                Text("• \(word)")
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                SelectableTextView(text: "• \(word)")
+                                    .frame(height: 18)
+                                    .padding(EdgeInsets(top: 0, leading: 40, bottom: 0, trailing: 0))
                             }
+
+                            
+//                            ForEach(group.members, id: \.self) { word in
+//                                
+//                                SelectableTextView(text: "Hello, World! Long‑press and drag to see the selection handles.")
+//                                    .padding()
+//                                    .background(Color.blue.opacity(0.1))
+//                                    .cornerRadius(8)
+//                                    .frame(maxWidth: .infinity)
+//                                    .padding(.horizontal)
+//                                
+////                                Text("• \(word)")
+////                                    .frame(maxWidth: .infinity, alignment: .leading)
+//                            }
                         }
                         .padding(EdgeInsets(top: 0, leading: 10, bottom: 10, trailing: 0))
                     }

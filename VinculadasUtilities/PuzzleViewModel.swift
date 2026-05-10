@@ -108,8 +108,8 @@ final class PuzzleViewModel: ObservableObject {
           // Publish word -> puzzle mapping
           wordInPuzzles = tempWordInPuzzle
           
-          print("all words:", allWords)
-          print("repeated words:", uniqueDuplicates)
+//          print("all words:", allWords)
+//          print("repeated words:", uniqueDuplicates)
       }
     
     func fetchAndProcess0() async {
