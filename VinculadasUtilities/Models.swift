@@ -18,3 +18,16 @@ struct Puzzle: Identifiable {
 enum Config {
     static let containerIdentifier = "iCloud.adynak.flashcards"
 }
+
+struct PuzzleContent: Codable, Identifiable {
+    let id: Int
+    let puzzleName: String
+    let groups: [String: PuzzleGroup]
+    let startingGroups: [[String]]
+}
+
+struct PuzzleGroup: Codable {
+    let level: Int
+    let members: [String]
+}
+

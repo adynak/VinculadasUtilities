@@ -9,6 +9,9 @@ import SwiftUI
 
 struct UtilitiesView: View {
     
+    @EnvironmentObject private var translationOverrides: TranslationOverrideStore
+
+    
     @StateObject private var viewModel = PuzzleViewModel()
     
     let allWords = NSLocalizedString("Todas las palabras", comment: "All the words")

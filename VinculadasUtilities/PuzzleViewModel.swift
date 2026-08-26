@@ -111,53 +111,7 @@ final class PuzzleViewModel: ObservableObject {
 //          print("all words:", allWords)
 //          print("repeated words:", uniqueDuplicates)
       }
-    
-    func fetchAndProcess0() async {
-        await fetchPuzzles()
         
-//        print("puzzles read: \(puzzles.count)")
-        
-        var allArrays: [[String]] = []
-        
-        for puzzle in puzzles {
-            saveToFile(jsonString: puzzle.puzzleJSON, gameNumber: puzzle.puzzleID)
-            
-            let words = (extractStartingGroups(puzzle: puzzle))
-            allArrays.append(words)
-            puzzleWords.append(contentsOf: words)
-        }
-        
-        let combinedArray = allArrays.flatMap { $0 }
-
-        let uniqueWordsSet = Set(combinedArray)
-
-        let sortedUniqueWords = uniqueWordsSet.sorted {
-            normalized($0) < normalized($1)
-        }
-
-        
-        // Find duplicates by filtering elements that appear more than once
-        let duplicates = puzzleWords.filter { element in
-            puzzleWords.filter { $0 == element }.count > 1
-        }
-        
-//        print("all Words: \(puzzleWords.count)")
-        print("all words:", sortedUniqueWords.sorted())
-        
-//        print("duplicates count = \(duplicates.count)")
-        //        print("duplicate values:", duplicates.sorted())
-        
-        let uniqueDuplicates = Set(duplicates)
-        
-//        print("words repeated more than once = \(uniqueDuplicates.count)")
-        print("repeated words:", uniqueDuplicates.sorted())
-        
-//        let totalCharacters = sortedUniqueWords.reduce(0) { $0 + $1.count }
-//        print("Total characters in all words: \(totalCharacters)")
-//
-        
-    }
-    
     func normalized(_ word: String) -> String {
         return word.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
