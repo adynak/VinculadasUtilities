@@ -222,16 +222,3 @@ struct PuzzleContentView: View {
         }
     }
 }
-
-extension String {
-    var capitalizingFirstLetter: String {
-        split(separator: ",", omittingEmptySubsequences: false)
-            .map { item in
-                let trimmed = item.trimmingCharacters(in: .whitespaces)
-                guard let first = trimmed.first else { return trimmed }
-
-                return first.uppercased() + trimmed.dropFirst().lowercased()
-            }
-            .joined(separator: ", ")
-    }
-}

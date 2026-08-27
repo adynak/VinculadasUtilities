@@ -62,4 +62,27 @@ extension Puzzle {
     }
 }
 
+extension String {
+    var capitalizingFirstLetter: String {
+        let lowercaseWords: Set<String> = ["y", "and"]
 
+        return split(separator: ",", omittingEmptySubsequences: false)
+            .map { item in
+                item
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .split(separator: " ")
+                    .map { word in
+                        let lowercased = word.lowercased()
+
+                        if lowercaseWords.contains(lowercased) {
+                            return lowercased
+                        } else {
+                            return word.prefix(1).uppercased()
+                                + word.dropFirst().lowercased()
+                        }
+                    }
+                    .joined(separator: " ")
+            }
+            .joined(separator: ", ")
+    }
+}

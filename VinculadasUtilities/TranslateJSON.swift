@@ -30,23 +30,52 @@ func translateToEnglish(
     // Translate each distinct value only once.
     let uniqueTexts = Array(Set(textsToTranslate))
 
-    let requests = uniqueTexts.map { original in
-        let sourceText = overrides[original.uppercased()]
-            ?? original.lowercased()
+//    let requests = uniqueTexts.map { original in
+//        let sourceText = overrides[original.uppercased()]
+//            ?? original.lowercased()
+//        
+//        print(original, sourceText)
+//
+//        return TranslationSession.Request(
+//            sourceText: sourceText,
+//            clientIdentifier: original
+//        )
+//    }
+//
+//    let responses = try await session.translations(from: requests)
+//
+//    let translated = Dictionary(
+//        uniqueKeysWithValues: responses.map {
+//            ($0.clientIdentifier, $0.targetText.uppercased())
+//        }
+//    )
+    
+//    let uniqueTexts = Array(Set(textsToTranslate))
 
-        return TranslationSession.Request(
-            sourceText: sourceText,
-            clientIdentifier: original
-        )
+    var translated: [String: String] = [:]
+    var requests: [TranslationSession.Request] = []
+
+    for original in uniqueTexts {
+        if let override = overrides[original.uppercased()] {
+            translated[original] = override.uppercased()
+        } else {
+            requests.append(
+                TranslationSession.Request(
+                    sourceText: original,
+                    clientIdentifier: original
+                )
+            )
+        }
     }
 
-    let responses = try await session.translations(from: requests)
+    if !requests.isEmpty {
+        let responses = try await session.translations(from: requests)
 
-    let translated = Dictionary(
-        uniqueKeysWithValues: responses.map {
-            ($0.clientIdentifier, $0.targetText.uppercased())
+        for response in responses {
+            translated[response.clientIdentifier!] = response.targetText.uppercased()
         }
-    )
+    }
+
 
     func text(_ source: String) throws -> String {
         guard let result = translated[source] else {
