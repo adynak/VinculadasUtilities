@@ -11,13 +11,18 @@ import SwiftUI
 struct VinculadasUtilitiesApp: App {
     @StateObject private var translationOverrides =
         TranslationOverrideStore()
+    
+    @StateObject private var glossaryProvider = GlossaryProvider.shared
+
 
     var body: some Scene {
         WindowGroup {
             UtilitiesView()
                 .environmentObject(translationOverrides)
                 .task {
-                    await translationOverrides.load()
+                    await translationOverrides.load(targetLanguage: "en")
+                    await glossaryProvider.fetchGlossary()
+
                 }
         }
     }

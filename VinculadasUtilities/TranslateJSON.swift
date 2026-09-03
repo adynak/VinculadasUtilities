@@ -30,28 +30,6 @@ func translateToEnglish(
     // Translate each distinct value only once.
     let uniqueTexts = Array(Set(textsToTranslate))
 
-//    let requests = uniqueTexts.map { original in
-//        let sourceText = overrides[original.uppercased()]
-//            ?? original.lowercased()
-//        
-//        print(original, sourceText)
-//
-//        return TranslationSession.Request(
-//            sourceText: sourceText,
-//            clientIdentifier: original
-//        )
-//    }
-//
-//    let responses = try await session.translations(from: requests)
-//
-//    let translated = Dictionary(
-//        uniqueKeysWithValues: responses.map {
-//            ($0.clientIdentifier, $0.targetText.uppercased())
-//        }
-//    )
-    
-//    let uniqueTexts = Array(Set(textsToTranslate))
-
     var translated: [String: String] = [:]
     var requests: [TranslationSession.Request] = []
 
@@ -61,7 +39,7 @@ func translateToEnglish(
         } else {
             requests.append(
                 TranslationSession.Request(
-                    sourceText: original,
+                    sourceText: original.lowercased(),
                     clientIdentifier: original
                 )
             )

@@ -24,14 +24,14 @@ final class TranslationOverrideStore: ObservableObject {
             self.database = container.publicCloudDatabase
         }
 
-    func load() async {
+    func load(targetLanguage: String) async {
         guard !isLoaded else { return }
 
         do {
             let predicate = NSPredicate(
                 format: "sourceLanguage == %@ AND targetLanguage == %@ AND isEnabled == 1",
                 "es",
-                "en"
+                targetLanguage
             )
 
             let query = CKQuery(

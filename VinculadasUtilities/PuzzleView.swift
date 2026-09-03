@@ -12,7 +12,7 @@ struct PuzzleView: View {
     @Environment(\.dismiss) var dismiss
     
     @EnvironmentObject private var translationOverrides: TranslationOverrideStore
-
+    @StateObject private var glossaryProvider = GlossaryProvider.shared
     
     @State private var isFullScreen = false
     
@@ -141,6 +141,7 @@ struct PuzzleView: View {
                 subTitle = puzzle.puzzleName!
             }
             .translationTask(configuration) { session in
+
                 guard translatedPuzzle == nil else { return }
                 await performTranslation(using: session)
             }
@@ -151,6 +152,17 @@ struct PuzzleView: View {
         }
         
     }
+    
+    private func englishOverrides(
+        from glossary: [String: (key: String, value: String, language: String)]
+    ) -> [String: String] {
+        Dictionary(
+            uniqueKeysWithValues: glossary.values
+                .filter { $0.language == "en" }
+                .map { ($0.key, $0.value) }
+        )
+    }
+
     
     private func performTranslation(using session: TranslationSession) async {
         let sourcePuzzle = PuzzleContent(
@@ -168,7 +180,8 @@ struct PuzzleView: View {
             let result = try await translateToEnglish(
                 sourcePuzzle,
                 using: session,
-                overrides: translationOverrides.overrides
+//                overrides: translationOverrides.overrides
+                overrides: englishOverrides(from: glossaryProvider.glossary)
             )
 
             translatedPuzzle = result
