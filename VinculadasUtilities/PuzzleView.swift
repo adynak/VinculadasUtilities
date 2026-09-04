@@ -24,10 +24,18 @@ struct PuzzleView: View {
     
     @State var subTitle: String = ""
         
-    var puzzle: Puzzle
+    let puzzle: Puzzle
+        
+        @State private var currentPuzzle: Puzzle
+        @StateObject private var viewModel = PuzzleViewModel()
+        
+        init(puzzle: Puzzle) {
+            self.puzzle = puzzle
+            _currentPuzzle = State(initialValue: puzzle)
+        }
     
     private var spanishPuzzle: PuzzleContent? {
-        guard let data = puzzle.puzzleJSON.data(using: .utf8) else {
+        guard let data = currentPuzzle.puzzleJSON.data(using: .utf8) else {
             return nil
         }
         
@@ -38,7 +46,6 @@ struct PuzzleView: View {
         }
     }
     
-    
     var body: some View {
         
         let titleLocalized = NSLocalizedString("Rompecabezas: %@", comment: "Puzzle ID")
@@ -46,7 +53,6 @@ struct PuzzleView: View {
         let padding = PaddingValues(top: 10, leading: 10, bottom: 10, trailing: 10)
         
         let title = String(format: titleLocalized, puzzle.gameID!)
-//        subTitle = puzzle.puzzleName!
         
         GeometryReader { geo in
             VStack {
@@ -138,7 +144,7 @@ struct PuzzleView: View {
             }
             .onAppear {
                 isFullScreen = Utility.determineIsFullScreen(geo: geo)
-                subTitle = puzzle.puzzleName!
+                subTitle = currentPuzzle.puzzleName!
             }
             .translationTask(configuration) { session in
 
@@ -150,6 +156,13 @@ struct PuzzleView: View {
             .navigationBarHidden(true)
             
         }
+        .task {
+                    if let refreshedPuzzle = await viewModel.fetchOnePuzzle(
+                        puzzleID: currentPuzzle.puzzleID
+                    ) {
+                        currentPuzzle = refreshedPuzzle
+                    }
+                }
         
     }
     
@@ -166,10 +179,10 @@ struct PuzzleView: View {
     
     private func performTranslation(using session: TranslationSession) async {
         let sourcePuzzle = PuzzleContent(
-            id: puzzle.puzzleID,
-            puzzleName: puzzle.puzzleName!,
+            id: currentPuzzle.puzzleID,
+            puzzleName: currentPuzzle.puzzleName!,
             groups: Dictionary(
-                uniqueKeysWithValues: puzzle.groupsSortedByLevel.map {
+                uniqueKeysWithValues: currentPuzzle.groupsSortedByLevel.map {
                     ($0.name, PuzzleGroup(level: $0.level, members: $0.members))
                 }
             ),

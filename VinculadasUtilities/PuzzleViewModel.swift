@@ -24,7 +24,7 @@ final class PuzzleViewModel: ObservableObject {
         let container = CKContainer(identifier: Config.containerIdentifier)
         let publicDB = container.publicCloudDatabase
         
-        let sortDescriptors: [NSSortDescriptor] = [NSSortDescriptor(key: "creationDate", ascending: true)]
+        let sortDescriptors: [NSSortDescriptor] = [NSSortDescriptor(key: "PuzzleID", ascending: true)]
         
         
         let query = CKQuery(recordType: "Puzzle", predicate: NSPredicate(value: true))
@@ -49,6 +49,56 @@ final class PuzzleViewModel: ObservableObject {
             print("Failed to fetch puzzles: \(error)")
         }
     }
+    
+    func fetchOnePuzzle(puzzleID: Int) async -> Puzzle? {
+        
+        let container = CKContainer(identifier: Config.containerIdentifier)
+        let publicDB = container.publicCloudDatabase
+        
+        let predicate = NSPredicate(
+            format: "PuzzleID == %@",
+            NSNumber(value: puzzleID)
+        )
+        
+        let query = CKQuery(
+            recordType: "Puzzle",
+            predicate: predicate
+        )
+        
+        do {
+            let records = try await publicDB.records(matching: query)
+            
+            for (_, result) in records.matchResults {
+                switch result {
+                case .success(let record):
+                    guard
+                        let fetchedPuzzleID = record["PuzzleID"] as? Int,
+                        let puzzleJSON = record["PuzzleJSON"] as? String
+                    else {
+                        print("Puzzle \(puzzleID) had missing or invalid fields.")
+                        return nil
+                    }
+                    
+                    return Puzzle(
+                        id: record.recordID,
+                        puzzleID: fetchedPuzzleID,
+                        puzzleJSON: puzzleJSON
+                    )
+                    
+                case .failure(let error):
+                    print("Failed to fetch PuzzleID \(puzzleID): \(error)")
+                }
+            }
+            
+            print("No puzzle found with PuzzleID: \(puzzleID)")
+            return nil
+            
+        } catch {
+            print("Failed to fetch PuzzleID \(puzzleID): \(error)")
+            return nil
+        }
+    }
+
     
     func saveToFile(jsonString: String, gameNumber: Int) {
         guard let documentsDirectory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
